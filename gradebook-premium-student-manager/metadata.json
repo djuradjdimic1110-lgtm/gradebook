@@ -1,0 +1,6 @@
+{
+  "name": "GradeBook",
+  "description": "Премијум систем за праћење оцена, предмета, обавеза, распореда и академског напретка ученика трећег разреда средње школе.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

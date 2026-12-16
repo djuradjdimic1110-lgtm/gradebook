@@ -1,0 +1,459 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, school configuration, appearance preferences, and onboarding state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "schoolType": { "type": "string", "enum": ["Основна школа", "Средња школа"] },
+        "gradeLevel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "schoolYear": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "gradingScale": { "type": "number" },
+        "semester1End": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "semester2Start": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "density": { "type": "string", "enum": ["comfortable", "compact"] },
+        "language": { "type": "string", "enum": ["sr-Cyrl", "sr-Latn"] },
+        "dateFormat": { "type": "string", "enum": ["dd.MM.yyyy", "yyyy-MM-dd"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "hasSampleData": { "type": "boolean" },
+        "civicsOrReligionChoice": {
+          "type": "string",
+          "enum": ["Грађанско васпитање", "Верска настава", "Грађанско/верска настава"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "gradeLevel",
+        "schoolYear",
+        "gradingScale",
+        "semester1End",
+        "semester2Start",
+        "theme",
+        "accentColor",
+        "density",
+        "language",
+        "dateFormat",
+        "notificationsEnabled",
+        "onboardingCompleted",
+        "hasSampleData",
+        "civicsOrReligionChoice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "School subject configuration, color, cached average of entered grades, average inclusion, and manual final grade.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "color": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "countsTowardAverage": { "type": "boolean" },
+        "currentAverage": { "type": ["number", "null"] },
+        "gradesCount": { "type": "number" },
+        "finalGrade": { "type": ["number", "null"] },
+        "archived": { "type": "boolean" },
+        "order": { "type": "number" },
+        "isMathematics": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description",
+        "color",
+        "countsTowardAverage",
+        "finalGrade",
+        "archived",
+        "order",
+        "isMathematics",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MathChapter": {
+      "title": "MathChapter",
+      "description": "Elective Mathematics chapter under ИЗБОРНИ ПРОГРАМ (belongs to Математика, not a separate subject).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "progress": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "order": { "type": "number" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "name",
+        "notes",
+        "progress",
+        "completed",
+        "order",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "Individual student grade (1-5) linked to a subject and optionally to an elective math chapter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": ["string", "null"], "maxLength": 128 },
+        "programType": { "type": "string", "enum": ["regular", "elective"] },
+        "value": { "type": "number" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "Усмено одговарање",
+            "Писмени задатак",
+            "Контролни задатак",
+            "Тест",
+            "Практичан рад",
+            "Пројекат",
+            "Активност",
+            "Остало"
+          ]
+        },
+        "description": { "type": "string", "maxLength": 300 },
+        "teacherComment": { "type": "string", "maxLength": 500 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "chapterId",
+        "programType",
+        "value",
+        "date",
+        "type",
+        "description",
+        "teacherComment",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Student obligation, homework, test, oral exam, or project with deadline and priority.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": ["string", "null"], "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Домаћи задатак",
+            "Контролни",
+            "Писмени задатак",
+            "Усмено одговарање",
+            "Пројекат",
+            "Презентација",
+            "Практичан рад",
+            "Остало"
+          ]
+        },
+        "description": { "type": "string", "maxLength": 1000 },
+        "deadline": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "priority": { "type": "string", "enum": ["Низак", "Средњи", "Висок", "Хитан"] },
+        "status": { "type": "string", "enum": ["Није започето", "У току", "Завршено"] },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "title",
+        "category",
+        "description",
+        "deadline",
+        "priority",
+        "status",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Personal study note optionally linked to a school subject.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": ["string", "null"], "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "pinned": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "title",
+        "content",
+        "pinned",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Calendar event for tests, oral exams, deadlines, projects, or personal schedules.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": ["string", "null"], "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "type": {
+          "type": "string",
+          "enum": ["Тест", "Усмено одговарање", "Домаћи", "Пројекат", "Лични догађај"]
+        },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "maxLength": 10 },
+        "description": { "type": "string", "maxLength": 500 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "title",
+        "type",
+        "date",
+        "time",
+        "description",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app reminder notification record with read and dismissed state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceKey": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["test", "deadline", "overdue", "event"] },
+        "read": { "type": "boolean" },
+        "dismissed": { "type": "boolean" },
+        "targetDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "sourceKey",
+        "title",
+        "message",
+        "category",
+        "read",
+        "dismissed",
+        "targetDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "Weekly timetable slot for morning or afternoon shift linked optionally to a subject.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shift": { "type": "string", "enum": ["Преподне", "Поподне"] },
+        "dayOfWeek": { "type": "number" },
+        "period": { "type": "number" },
+        "subjectId": { "type": ["string", "null"], "maxLength": 128 },
+        "customTitle": { "type": "string", "maxLength": 80 },
+        "room": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "shift",
+        "dayOfWeek",
+        "period",
+        "subjectId",
+        "customTitle",
+        "room",
+        "startTime",
+        "endTime",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Absence": {
+      "title": "Absence",
+      "description": "Student school absence entry with lesson count, status, and reason.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "subjectId": { "type": ["string", "null"], "maxLength": 128 },
+        "lessonCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Оправдан", "Неоправдан", "На чекању"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "subjectId",
+        "lessonCount",
+        "status",
+        "reason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EnrollmentPlan": {
+      "title": "EnrollmentPlan",
+      "description": "Saved school and entrance exam averages for Mala Matura and Faculty enrollment points calculation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["mala_matura", "fakultet"] },
+        "primaryAvg6": { "type": "number" },
+        "primaryAvg7": { "type": "number" },
+        "primaryAvg8": { "type": "number" },
+        "serbianPoints": { "type": "number" },
+        "mathPoints": { "type": "number" },
+        "electivePoints": { "type": "number" },
+        "electiveSubject": { "type": "string", "maxLength": 60 },
+        "highAvg1": { "type": "number" },
+        "highAvg2": { "type": "number" },
+        "highAvg3": { "type": "number" },
+        "highAvg4": { "type": "number" },
+        "entrancePoints": { "type": "number" },
+        "targetThreshold": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "mode",
+        "primaryAvg6",
+        "primaryAvg7",
+        "primaryAvg8",
+        "serbianPoints",
+        "mathPoints",
+        "electivePoints",
+        "electiveSubject",
+        "highAvg1",
+        "highAvg2",
+        "highAvg3",
+        "highAvg4",
+        "entrancePoints",
+        "targetThreshold",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and application settings document."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Student school subjects."
+    },
+    "/users/{userId}/mathChapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/MathChapter" },
+      "description": "Elective mathematics chapters under ИЗБОРНИ ПРОГРАМ."
+    },
+    "/users/{userId}/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/Grade" },
+      "description": "Student grades linked to subjects and optional elective chapters."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Student tasks, exams, homework, and project obligations."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Personal study notes optionally linked to subjects."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Calendar events synchronized with academic schedules."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app academic reminders and notification history."
+    },
+    "/users/{userId}/timetable/{entryId}": {
+      "schema": { "$ref": "#/entities/TimetableEntry" },
+      "description": "Weekly timetable slots for morning and afternoon shifts."
+    },
+    "/users/{userId}/absences/{absenceId}": {
+      "schema": { "$ref": "#/entities/Absence" },
+      "description": "Student school absence logs and justification status."
+    },
+    "/users/{userId}/enrollment/{planId}": {
+      "schema": { "$ref": "#/entities/EnrollmentPlan" },
+      "description": "Saved enrollment points calculation inputs."
+    }
+  }
+}

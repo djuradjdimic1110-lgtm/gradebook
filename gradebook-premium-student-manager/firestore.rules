@@ -1,0 +1,617 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function isReaderOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'gradeLevel', 'schoolYear', 'gradingScale',
+        'semester1End', 'semester2Start', 'theme', 'accentColor', 'density',
+        'language', 'dateFormat', 'notificationsEnabled', 'onboardingCompleted',
+        'hasSampleData', 'civicsOrReligionChoice', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'photoURL', 'schoolType', 'gradeLevel', 'schoolYear', 'gradingScale',
+        'semester1End', 'semester2Start', 'theme', 'accentColor', 'density',
+        'language', 'dateFormat', 'notificationsEnabled', 'onboardingCompleted',
+        'hasSampleData', 'civicsOrReligionChoice', 'createdAt', 'updatedAt'
+      ])
+      && data.uid == userId
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+      && data.email is string && data.email.size() <= 200
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && (!('schoolType' in data) || data.schoolType in ['Основна школа', 'Средња школа'])
+      && data.gradeLevel is string && data.gradeLevel.size() >= 1 && data.gradeLevel.size() <= 40
+      && data.schoolYear is string && data.schoolYear.size() >= 4 && data.schoolYear.size() <= 20
+      && data.gradingScale is int && data.gradingScale == 5
+      && isIsoDate(data.semester1End)
+      && isIsoDate(data.semester2Start)
+      && data.theme in ['dark', 'light']
+      && data.accentColor is string && data.accentColor.size() >= 4 && data.accentColor.size() <= 20
+      && data.density in ['comfortable', 'compact']
+      && data.language in ['sr-Cyrl', 'sr-Latn']
+      && data.dateFormat in ['dd.MM.yyyy', 'yyyy-MM-dd']
+      && data.notificationsEnabled is bool
+      && data.onboardingCompleted is bool
+      && data.hasSampleData is bool
+      && data.civicsOrReligionChoice in ['Грађанско васпитање', 'Верска настава', 'Грађанско/верска настава']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubject(data, userId, subjectId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'name', 'description', 'color', 'countsTowardAverage',
+        'finalGrade', 'archived', 'order', 'isMathematics', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'name', 'description', 'color', 'countsTowardAverage',
+        'currentAverage', 'gradesCount', 'finalGrade', 'archived', 'order', 'isMathematics',
+        'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == subjectId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.description is string && data.description.size() <= 500
+      && data.color is string && data.color.size() >= 4 && data.color.size() <= 20
+      && data.countsTowardAverage is bool
+      && (!('currentAverage' in data) || data.currentAverage == null || (data.currentAverage is number && data.currentAverage >= 1.0 && data.currentAverage <= 5.0))
+      && (!('gradesCount' in data) || (data.gradesCount is int && data.gradesCount >= 0 && data.gradesCount <= 1000))
+      && (data.finalGrade == null || (data.finalGrade is int && data.finalGrade >= 1 && data.finalGrade <= 5))
+      && data.archived is bool
+      && data.order is int && data.order >= 0 && data.order <= 500
+      && data.isMathematics is bool
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMathChapter(data, userId, chapterId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'subjectId', 'name', 'notes', 'progress', 'completed',
+        'order', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'subjectId', 'name', 'notes', 'progress', 'completed',
+        'order', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == chapterId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && isValidId(data.subjectId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+      && data.notes is string && data.notes.size() <= 2000
+      && data.progress is int && data.progress >= 0 && data.progress <= 100
+      && data.completed is bool
+      && data.order is int && data.order >= 0 && data.order <= 500
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGrade(data, userId, gradeId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'subjectId', 'chapterId', 'programType', 'value', 'date',
+        'type', 'description', 'teacherComment', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'subjectId', 'chapterId', 'programType', 'value', 'date',
+        'type', 'description', 'teacherComment', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == gradeId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && isValidId(data.subjectId)
+      && (data.chapterId == null || isValidId(data.chapterId))
+      && data.programType in ['regular', 'elective']
+      && data.value is int && data.value >= 1 && data.value <= 5
+      && isIsoDate(data.date)
+      && data.type in [
+        'Усмено одговарање', 'Писмени задатак', 'Контролни задатак', 'Тест',
+        'Практичан рад', 'Пројекат', 'Активност', 'Остало'
+      ]
+      && data.description is string && data.description.size() <= 300
+      && data.teacherComment is string && data.teacherComment.size() <= 500
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, userId, taskId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'subjectId', 'title', 'category', 'description',
+        'deadline', 'priority', 'status', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'subjectId', 'title', 'category', 'description',
+        'deadline', 'priority', 'status', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == taskId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && (data.subjectId == null || isValidId(data.subjectId))
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.category in [
+        'Домаћи задатак', 'Контролни', 'Писмени задатак', 'Усмено одговарање',
+        'Пројекат', 'Презентација', 'Практичан рад', 'Остало'
+      ]
+      && data.description is string && data.description.size() <= 1000
+      && isIsoDate(data.deadline)
+      && data.priority in ['Низак', 'Средњи', 'Висок', 'Хитан']
+      && data.status in ['Није започето', 'У току', 'Завршено']
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, userId, noteId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'subjectId', 'title', 'content', 'pinned',
+        'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'subjectId', 'title', 'content', 'pinned',
+        'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == noteId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && (data.subjectId == null || isValidId(data.subjectId))
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.content is string && data.content.size() <= 10000
+      && data.pinned is bool
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, userId, eventId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'subjectId', 'title', 'type', 'date', 'time',
+        'description', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'subjectId', 'title', 'type', 'date', 'time',
+        'description', 'isSample', 'createdAt', 'updatedAt'
+      ])
+      && data.id == eventId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && (data.subjectId == null || isValidId(data.subjectId))
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.type in ['Тест', 'Усмено одговарање', 'Домаћи', 'Пројекат', 'Лични догађај']
+      && isIsoDate(data.date)
+      && data.time is string && data.time.size() <= 10
+      && data.description is string && data.description.size() <= 500
+      && data.isSample is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data, userId, notificationId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'sourceKey', 'title', 'message', 'category',
+        'read', 'dismissed', 'targetDate', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'sourceKey', 'title', 'message', 'category',
+        'read', 'dismissed', 'targetDate', 'createdAt', 'updatedAt'
+      ])
+      && data.id == notificationId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && data.sourceKey is string && data.sourceKey.size() >= 1 && data.sourceKey.size() <= 160
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.message is string && data.message.size() <= 400
+      && data.category in ['test', 'deadline', 'overdue', 'event']
+      && data.read is bool
+      && data.dismissed is bool
+      && isIsoDate(data.targetDate)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTimetableEntry(data, userId, entryId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'shift', 'dayOfWeek', 'period', 'subjectId',
+        'customTitle', 'room', 'startTime', 'endTime', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'shift', 'dayOfWeek', 'period', 'subjectId',
+        'customTitle', 'room', 'startTime', 'endTime', 'createdAt', 'updatedAt'
+      ])
+      && data.id == entryId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && data.shift in ['Преподне', 'Поподне']
+      && data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 6
+      && data.period is int && data.period >= 1 && data.period <= 8
+      && (data.subjectId == null || isValidId(data.subjectId))
+      && data.customTitle is string && data.customTitle.size() <= 80
+      && data.room is string && data.room.size() <= 40
+      && data.startTime is string && data.startTime.size() <= 10
+      && data.endTime is string && data.endTime.size() <= 10
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAbsence(data, userId, absenceId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'date', 'subjectId', 'lessonCount', 'status',
+        'reason', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'date', 'subjectId', 'lessonCount', 'status',
+        'reason', 'createdAt', 'updatedAt'
+      ])
+      && data.id == absenceId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && isIsoDate(data.date)
+      && (data.subjectId == null || isValidId(data.subjectId))
+      && data.lessonCount is int && data.lessonCount >= 1 && data.lessonCount <= 10
+      && data.status in ['Оправдан', 'Неоправдан', 'На чекању']
+      && data.reason is string && data.reason.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEnrollmentPlan(data, userId, planId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'mode', 'primaryAvg6', 'primaryAvg7', 'primaryAvg8',
+        'serbianPoints', 'mathPoints', 'electivePoints', 'electiveSubject',
+        'highAvg1', 'highAvg2', 'highAvg3', 'highAvg4', 'entrancePoints',
+        'targetThreshold', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'mode', 'primaryAvg6', 'primaryAvg7', 'primaryAvg8',
+        'serbianPoints', 'mathPoints', 'electivePoints', 'electiveSubject',
+        'highAvg1', 'highAvg2', 'highAvg3', 'highAvg4', 'entrancePoints',
+        'targetThreshold', 'createdAt', 'updatedAt'
+      ])
+      && data.id == planId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.userId)
+      && data.mode in ['mala_matura', 'fakultet']
+      && data.primaryAvg6 is number && data.primaryAvg6 >= 0 && data.primaryAvg6 <= 5
+      && data.primaryAvg7 is number && data.primaryAvg7 >= 0 && data.primaryAvg7 <= 5
+      && data.primaryAvg8 is number && data.primaryAvg8 >= 0 && data.primaryAvg8 <= 5
+      && data.serbianPoints is number && data.serbianPoints >= 0 && data.serbianPoints <= 14
+      && data.mathPoints is number && data.mathPoints >= 0 && data.mathPoints <= 14
+      && data.electivePoints is number && data.electivePoints >= 0 && data.electivePoints <= 12
+      && data.electiveSubject is string && data.electiveSubject.size() <= 60
+      && data.highAvg1 is number && data.highAvg1 >= 0 && data.highAvg1 <= 5
+      && data.highAvg2 is number && data.highAvg2 >= 0 && data.highAvg2 <= 5
+      && data.highAvg3 is number && data.highAvg3 >= 0 && data.highAvg3 <= 5
+      && data.highAvg4 is number && data.highAvg4 >= 0 && data.highAvg4 <= 5
+      && data.entrancePoints is number && data.entrancePoints >= 0 && data.entrancePoints <= 60
+      && data.targetThreshold is number && data.targetThreshold >= 0 && data.targetThreshold <= 100
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isReaderOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'schoolType', 'gradeLevel', 'schoolYear', 'gradingScale',
+            'semester1End', 'semester2Start', 'theme', 'accentColor', 'density',
+            'language', 'dateFormat', 'notificationsEnabled', 'onboardingCompleted',
+            'hasSampleData', 'civicsOrReligionChoice', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      match /subjects/{subjectId} {
+        allow get: if isValidId(userId) && isValidId(subjectId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(subjectId)
+          && isVerifiedOwner(userId)
+          && isValidSubject(incoming(), userId, subjectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(subjectId)
+          && isVerifiedOwner(userId)
+          && isValidSubject(incoming(), userId, subjectId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'color', 'countsTowardAverage',
+              'currentAverage', 'gradesCount', 'finalGrade', 'archived',
+              'order', 'isMathematics', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(subjectId) && isVerifiedOwner(userId);
+      }
+
+      match /mathChapters/{chapterId} {
+        allow get: if isValidId(userId) && isValidId(chapterId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(chapterId)
+          && isVerifiedOwner(userId)
+          && isValidMathChapter(incoming(), userId, chapterId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId));
+        allow update: if isValidId(userId) && isValidId(chapterId)
+          && isVerifiedOwner(userId)
+          && isValidMathChapter(incoming(), userId, chapterId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().subjectId == existing().subjectId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'notes', 'progress', 'completed', 'order', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(chapterId) && isVerifiedOwner(userId);
+      }
+
+      match /grades/{gradeId} {
+        allow get: if isValidId(userId) && isValidId(gradeId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(gradeId)
+          && isVerifiedOwner(userId)
+          && isValidGrade(incoming(), userId, gradeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId));
+        allow update: if isValidId(userId) && isValidId(gradeId)
+          && isVerifiedOwner(userId)
+          && isValidGrade(incoming(), userId, gradeId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subjectId', 'chapterId', 'programType', 'value', 'date',
+              'type', 'description', 'teacherComment', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(gradeId) && isVerifiedOwner(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(taskId)
+          && isVerifiedOwner(userId)
+          && isValidTask(incoming(), userId, taskId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)));
+        allow update: if isValidId(userId) && isValidId(taskId)
+          && isVerifiedOwner(userId)
+          && isValidTask(incoming(), userId, taskId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subjectId', 'title', 'category', 'description',
+              'deadline', 'priority', 'status', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(taskId) && isVerifiedOwner(userId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(noteId)
+          && isVerifiedOwner(userId)
+          && isValidNote(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)));
+        allow update: if isValidId(userId) && isValidId(noteId)
+          && isVerifiedOwner(userId)
+          && isValidNote(incoming(), userId, noteId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subjectId', 'title', 'content', 'pinned', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(noteId) && isVerifiedOwner(userId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(eventId)
+          && isVerifiedOwner(userId)
+          && isValidEvent(incoming(), userId, eventId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)));
+        allow update: if isValidId(userId) && isValidId(eventId)
+          && isVerifiedOwner(userId)
+          && isValidEvent(incoming(), userId, eventId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subjectId', 'title', 'type', 'date', 'time', 'description', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(eventId) && isVerifiedOwner(userId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(notificationId)
+          && isVerifiedOwner(userId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(notificationId)
+          && isVerifiedOwner(userId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().sourceKey == existing().sourceKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'read', 'dismissed', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(notificationId) && isVerifiedOwner(userId);
+      }
+
+      match /timetable/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && isValidTimetableEntry(incoming(), userId, entryId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)));
+        allow update: if isValidId(userId) && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && isValidTimetableEntry(incoming(), userId, entryId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'shift', 'dayOfWeek', 'period', 'subjectId', 'customTitle',
+              'room', 'startTime', 'endTime', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId);
+      }
+
+      match /absences/{absenceId} {
+        allow get: if isValidId(userId) && isValidId(absenceId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(absenceId)
+          && isVerifiedOwner(userId)
+          && isValidAbsence(incoming(), userId, absenceId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)));
+        allow update: if isValidId(userId) && isValidId(absenceId)
+          && isVerifiedOwner(userId)
+          && isValidAbsence(incoming(), userId, absenceId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (incoming().subjectId == null || existsAfter(/databases/$(database)/documents/users/$(userId)/subjects/$(incoming().subjectId)))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'date', 'subjectId', 'lessonCount', 'status', 'reason', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(absenceId) && isVerifiedOwner(userId);
+      }
+
+      match /enrollment/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isReaderOwner(userId);
+        allow list: if isValidId(userId) && isReaderOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(planId)
+          && isVerifiedOwner(userId)
+          && isValidEnrollmentPlan(incoming(), userId, planId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(planId)
+          && isVerifiedOwner(userId)
+          && isValidEnrollmentPlan(incoming(), userId, planId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'mode', 'primaryAvg6', 'primaryAvg7', 'primaryAvg8',
+              'serbianPoints', 'mathPoints', 'electivePoints', 'electiveSubject',
+              'highAvg1', 'highAvg2', 'highAvg3', 'highAvg4',
+              'entrancePoints', 'targetThreshold', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(planId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

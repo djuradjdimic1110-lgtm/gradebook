@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="sr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Политика приватности — GradeBook</title>
+    <style>
+      body {
+        font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+        background: #f3f5f8;
+        color: #111827;
+        margin: 0;
+        padding: 20px 14px;
+        line-height: 1.6;
+      }
+      .card {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #d7dde6;
+        border-radius: 6px;
+        padding: 24px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .brand {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #1b3b6f;
+      }
+      .script-btn {
+        border: 1px solid #d7dde6;
+        background: #f3f5f8;
+        color: #111827;
+        border-radius: 4px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      h1 {
+        font-size: 21px;
+        margin: 0 0 6px;
+      }
+      .meta {
+        font-size: 13px;
+        color: #6b7280;
+        margin: 0 0 22px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 22px 0 8px;
+        color: #11223a;
+      }
+      p, li {
+        font-size: 14px;
+        color: #374151;
+      }
+      ul {
+        padding-left: 20px;
+        margin: 8px 0;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 24px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1b3b6f;
+        text-decoration: none;
+      }
+      .back:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" id="privacy-root">
+      <div class="topbar">
+        <div class="brand">GradeBook — Ученички дневник</div>
+        <button type="button" class="script-btn" id="script-toggle">Ћир / Lat</button>
+      </div>
+      <h1>Политика приватности (Privacy Policy)</h1>
+      <p class="meta">Последње ажурирање: 15. децембар 2026.</p>
+
+      <h2>1. Које податке прикупљамо</h2>
+      <ul>
+        <li>
+          <strong>Подаци о налогу (само при пријави преко Google-а):</strong> име и презиме,
+          имејл адреса и профилна слика које добијамо преко Google Authentication сервиса ради
+          идентификације вашег налога и синхронизације између уређаја.
+        </li>
+        <li>
+          <strong>Школски и лични уноси:</strong> предмети, оцене, просеци, обавезе, догађаји у
+          календару, белешке, распоред часова, евиденција изостанака и прорачун поена за упис.
+        </li>
+        <li>
+          <strong>Локални режим (без налога):</strong> уколико користите апликацију без пријаве,
+          сви подаци остају искључиво у локалној меморији вашег прегледача (<code>localStorage</code>)
+          и не шаљу се на сервер док сами не повежете Google налог.
+        </li>
+        <li>
+          <strong>Техничка аналитика:</strong> када је укључена Google Analytics подршка, прикупљају
+          се искључиво збирни, анонимни подаци о посећености и коришћењу екрана ради унапређења
+          апликације.
+        </li>
+      </ul>
+
+      <h2>2. Како користимо и чувамо податке</h2>
+      <p>
+        Ваши подаци се чувају у Google Cloud Firestore бази података и доступни су искључиво вама
+        након пријаве. Ваше податке не продајемо, не изнајмљујемо и не делимо трећим лицима.
+      </p>
+
+      <h2>3. Извоз и трајно брисање података</h2>
+      <p>
+        У оквиру секције <strong>Подешавања</strong> у сваком тренутку можете извести све своје
+        податке у JSON или CSV формату, ресетовати податке или кликнути на дугме
+        <strong>„Трајно обриши налог“</strong> чиме се одмах и неповратно бришу сви ваши уноси из
+        базе података и сам налог за пријаву.
+      </p>
+
+      <h2>4. Колачићи, аналитика и оглашавање (Google AdSense)</h2>
+      <p>
+        Уколико на сајту буду активирани огласи преко сервиса Google AdSense, трећа лица (укључујући
+        Google) могу користити колачиће или сличне технологије за приказивање релевантних огласа на
+        основу ваших претходних посета овом или другим сајтовима. Корисници могу у сваком тренутку
+        искључити персонализовано оглашавање путем
+        <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google подешавања огласа</a>.
+      </p>
+
+      <h2>5. Приватност малолетних корисника</h2>
+      <p>
+        Апликација служи искључиво за личну организацију ученика. Не прикупљамо осетљиве податке
+        нити омогућавамо јавно дељење профила између ученика.
+      </p>
+
+      <a class="back" href="/">← Повратак у GradeBook апликацију</a>
+    </main>
+
+    <script>
+      (function () {
+        var map = {
+          А:'A',Б:'B',В:'V',Г:'G',Д:'D',Ђ:'Đ',Е:'E',Ж:'Ž',З:'Z',И:'I',Ј:'J',К:'K',Л:'L',М:'M',Н:'N',О:'O',П:'P',Р:'R',С:'S',Т:'T',Ћ:'Ć',У:'U',Ф:'F',Х:'H',Ц:'C',Ч:'Č',Ш:'Š',
+          а:'a',б:'b',в:'v',г:'g',д:'d',ђ:'đ',е:'e',ж:'ž',з:'z',и:'i',ј:'j',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',ћ:'ć',у:'u',ф:'f',х:'h',ц:'c',ч:'č',ш:'š',
+          љ:'lj',њ:'nj',џ:'dž',Љ:'Lj',Њ:'Nj',Џ:'Dž'
+        };
+        function toLatn(str) {
+          var out = '';
+          for (var i = 0; i < str.length; i++) {
+            out += map[str[i]] || str[i];
+          }
+          return out;
+        }
+        var root = document.getElementById('privacy-root');
+        var originalHtml = root.innerHTML;
+        var originalTitle = document.title;
+        var btn = document.getElementById('script-toggle');
+
+        function applyScript(script) {
+          if (script === 'sr-Latn') {
+            var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            var node;
+            while ((node = walker.nextNode())) {
+              if (node.parentElement && node.parentElement.id === 'script-toggle') continue;
+              node.nodeValue = toLatn(node.nodeValue);
+            }
+            document.title = toLatn(originalTitle);
+            document.getElementById('script-toggle').textContent = 'Lat → Ћир';
+          } else {
+            root.innerHTML = originalHtml;
+            document.title = originalTitle;
+            document.getElementById('script-toggle').textContent = 'Ћир → Lat';
+          }
+          document.getElementById('script-toggle').onclick = toggle;
+        }
+
+        var current = 'sr-Cyrl';
+        try {
+          if (localStorage.getItem('gb_script') === 'sr-Latn') current = 'sr-Latn';
+        } catch (e) {}
+
+        function toggle() {
+          current = current === 'sr-Cyrl' ? 'sr-Latn' : 'sr-Cyrl';
+          try { localStorage.setItem('gb_script', current); } catch (e) {}
+          applyScript(current);
+        }
+
+        btn.onclick = toggle;
+        applyScript(current);
+      })();
+    </script>
+  </body>
+</html>

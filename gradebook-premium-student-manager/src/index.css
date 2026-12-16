@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-main: #F3F5F8;
+  --bg-sidebar: #11223A;
+  --bg-card: #FFFFFF;
+  --bg-secondary: #EEF1F5;
+  --border-subtle: #D5DCE4;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  --sidebar-bg: #11223A;
+  --sidebar-border: #1E3556;
+  --sidebar-hover: #183052;
+  --sidebar-active: #1D3A63;
+  --sidebar-text: #D1DBE8;
+  --sidebar-text-active: #FFFFFF;
+  --sidebar-muted: #849BB8;
+  --accent: #1B3B6F;
+  --accent-hover: #142D57;
+  --status-success: #1D7A4C;
+  --status-warning: #B06A0C;
+  --status-error: #B83535;
+  --font-display: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html.dark {
+  --bg-main: #0D1420;
+  --bg-sidebar: #0A101A;
+  --bg-card: #131C2B;
+  --bg-secondary: #1A263A;
+  --border-subtle: #25344D;
+  --text-primary: #EEF2F7;
+  --text-secondary: #A6B4C6;
+  --text-muted: #74849B;
+  --sidebar-bg: #0A101A;
+  --sidebar-border: #1A263A;
+  --sidebar-hover: #142033;
+  --sidebar-active: #1B2C47;
+  --sidebar-text: #CBD5E1;
+  --sidebar-text-active: #FFFFFF;
+  --sidebar-muted: #7C90AB;
+  --accent: #2F64AD;
+  --accent-hover: #3D75C2;
+  --status-success: #38A169;
+  --status-warning: #D69E2E;
+  --status-error: #E05A5A;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  input, select, textarea, button {
+    font-family: inherit;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
